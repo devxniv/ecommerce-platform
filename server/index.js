@@ -1,16 +1,19 @@
-import dotenv from "dotenv/config";
-import express from "express";
+import "dotenv/config";
+import app from "./app.js";
 import { connectDb } from "./configs/db.js";
 
-const app = express();
-app.use(express.json());
-app.get("/", (req, res) => {
-  res.json("Hello from Server");
-});
+const PORT = process.env.PORT || 8000;
 
-const PORT = process.env.PORT;
+const startServer = async () => {
+  try {
+    await connectDb();
+    app.listen(PORT, () => {
+      console.log(`server started on http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error);
+    process.exit(1);
+  }
+};
 
-app.listen(PORT, () => {
-  console.log(`server started on http://localhost:${PORT}`);
-  connectDb();
-});
+startServer();
